@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.4.1/semantic.min.css">
+</head>
+<body>
+  <div id="app" class="ui container" style="margin-top: 40px; text-align: center;">
+    <h1 class="ui header">Notifications</h1>
+    
+    <notification-message 
+      v-for="notif in notifications" 
+      :key="notif.id"
+      :type="notif.type"
+      :header="notif.header"
+      @close="removeNotification(notif.id)">
+      {{ notif.text }}
+    </notification-message>
+
+    <div style="margin-top: 40px;">
+      <button class="ui green button" @click="addNotification('success', 'Отлично!', 'Компонент работает правильно')">Success</button>
+      <button class="ui red button" @click="addNotification('error', 'Внимание!', 'Что-то пошло не так')">Error</button>
+      <button class="ui blue button" @click="addNotification('info', 'Инфо', 'Обычное уведомление')">Info</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <script>
+    let nextId = 1;
+
+    const app = Vue.createApp({
+      data() {
+        return {
+          notifications: [
+            { 
+              id: nextId++,
+              type: 'success', 
+              header: 'Отлично!', 
+              text: 'Компонент работает правильно' 
+            }
+          ]
+        }
+      },
+      methods: {
+        addNotification(type, header, text) {
+          this.notifications.push({ 
+            id: nextId++,
+            type, 
+            header, 
+            text 
+          })
+        },
+        removeNotification(id) {
+          this.notifications = this.notifications.filter(n => n.id !== id)
+        }
+      }
+    })
+
+    app.component('notification-message', {
+      props: {
+        type: { type: String, default: 'info' },
+        header: { type: String, default: 'Уведомление' }
+      },
+      data() {
+        return { 
+          visible: true 
+        }
+      },
+      template: `
+        <div v-if="visible" class="ui message" :class="type" style="margin: 12px auto; max-width: 600px;">
+          <i class="close icon" @click="close"></i>
+          <div class="header">{{ header }}</div>
+          <slot></slot>
+        </div>
+      `,
+      methods: {
+        close() {
+          this.visible = false
+          this.$emit('close')
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+</html>
